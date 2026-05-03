@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>English Grammar Challenge | New English File Elementary</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none; /* avoid accidental text selection on buttons */
+    }
+
+    body {
+      background: linear-gradient(145deg, #1e2b3c 0%, #0f1a24 100%);
+      font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, -apple-system, 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+    }
+
+    /* main game card */
+    .game-board {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 3.5rem;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* header with stats */
+    .game-header {
+      background: #2c3e2f;
+      background: linear-gradient(135deg, #1f3b2c, #2a5238);
+      padding: 1.5rem 2rem;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .title-section h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .title-section p {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 0.3rem;
+    }
+
+    .score-box {
+      background: #00000040;
+      backdrop-filter: blur(4px);
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      text-align: center;
+    }
+
+    .score-box span:first-child {
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-right: 0.7rem;
+    }
+
+    .score-value {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .question-progress {
+      background: #eef2f0;
+      padding: 0.8rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 2px solid #d0dbd4;
+      font-weight: 600;
+      color: #1e3a2f;
+    }
+
+    /* main question card */
+    .question-container {
+      padding: 2rem 2rem 1.5rem;
+    }
+
+    .question-text {
+      font-size: 1.7rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 2rem;
+      background: #f9faf7;
+      padding: 1.2rem 1.5rem;
+      border-radius: 2rem;
+      box-shadow: inset 0 1px 3px #0001, 0 5px 12px rgba(0,0,0,0.05);
+      color: #1e2a2e;
+    }
+
+    /* options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .option {
+      background: white;
+      border: 2px solid #dce5e0;
+      border-radius: 100px;
+      padding: 0.9rem 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #1e2f3a;
+    }
+
+    .option:hover:not(.disabled-option) {
+      background: #eef5f0;
+      border-color: #8fbc9a;
+      transform: scale(0.99);
+    }
+
+    .prefix {
+      width: 32px;
+      height: 32px;
+      background: #eef2ef;
+      border-radius: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      margin-right: 1rem;
+      color: #2f6b47;
+    }
+
+    .option.selected {
+      background: #e0f0e6;
+      border-color: #2f7d51;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .disabled-option {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    /* feedback panel */
+    .feedback-area {
+      background: #f4f8f4;
+      border-radius: 1.5rem;
+      padding: 1rem 1.8rem;
+      margin: 0.8rem 0 1.5rem;
+      border-left: 7px solid #2a7f4a;
+      font-size: 0.95rem;
+      color: #1f3b2c;
+    }
+
+    .feedback-correct {
+      border-left-color: #2b8c4e;
+      background: #e1f3e8;
+    }
+
+    .feedback-wrong {
+      border-left-color: #c7443a;
+      background: #ffeae8;
+    }
+
+    /* action buttons */
+    .action-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    button {
+      background: #2c5e3f;
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 0.9rem 1.8rem;
+      border-radius: 3rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      flex: 1;
+      text-align: center;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      background: #99b7a5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #4a627a;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #2c4b6e;
+    }
+
+    .restart-btn {
+      background: #956e3e;
+    }
+
+    .restart-btn:hover {
+      background: #7a562f;
+    }
+
+    /* end screen */
+    .end-screen {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .congrats {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .final-score {
+      font-size: 3rem;
+      font-weight: 800;
+      background: #eef3ea;
+      display: inline-block;
+      padding: 0.3rem 1.6rem;
+      border-radius: 80px;
+      margin: 1rem 0;
+    }
+
+    footer {
+      background: #e2e8e2;
+      text-align: center;
+      padding: 0.9rem;
+      font-size: 0.75rem;
+      color: #3b5546;
+    }
+
+    @media (max-width: 600px) {
+      .game-board {
+        margin: 0;
+      }
+      .question-text {
+        font-size: 1.3rem;
+        padding: 1rem;
+      }
+      .option {
+        padding: 0.7rem 1rem;
+        font-size: 0.9rem;
+      }
+      .title-section h1 {
+        font-size: 1.2rem;
+      }
+      .score-value {
+        font-size: 1.5rem;
+      }
+      button {
+        padding: 0.6rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="game-board" id="gameApp">
+  <div class="game-header">
+    <div class="title-section">
+      <h1>📘 ENGLISH GRAMMAR ARENA</h1>
+      <p>по пособию YuDINA | New English File Elementary (уроки 1–9)</p>
+    </div>
+    <div class="score-box">
+      <span>🏆 СЧЁТ</span>
+      <span class="score-value" id="scoreDisplay">0</span>
+    </div>
+  </div>
+  <div class="question-progress" id="progressBar">
+    <span>📖 Вопрос <span id="currentQNumber">1</span> / <span id="totalQ">0</span></span>
+    <span>⚡ грамматический вызов</span>
+  </div>
+  <div id="dynamicContent">
+    <!-- динамическая загрузка содержимого: вопрос / варианты / фидбек -->
+  </div>
+  <footer>
+    🧠 Правила: выбери ответ → нажми «ПРОВЕРИТЬ» → затем «ДАЛЕЕ». Изучай объяснения!
+  </footer>
+</div>
+
+<script>
+  // ======================= БОЛЬШАЯ БАЗА ВОПРОСОВ (Охват уроков 1-9) =======================
+  // Темы: to be, Present Simple, Past Simple, Present Continuous, Present Perfect,
+  // артикли, some/any, much/many, притяжательные местоимения, предлоги, степени сравнения,
+  // can, like + ing, объектный падеж, конструкция to be going to, причастия и т.д.
+  
+  const QUESTIONS = [
+    { text: "I ___ a student.", options: ["am", "is", "are", "be"], correct: 0, explanation: "Глагол-связка to be: I am (я есть / являюсь)." },
+    { text: "They ___ at the airport yesterday.", options: ["was", "were", "is", "are"], correct: 1, explanation: "Past Simple от to be: they were (они были)." },
+    { text: "She doesn't ___ coffee in the evening.", options: ["drink", "drinks", "drinking", "to drink"], correct: 0, explanation: "Present Simple отрицание: после doesn't используем базовую форму глагола." },
+    { text: "What time ___ you usually get up?", options: ["do", "does", "is", "are"], correct: 0, explanation: "Вопрос в Present Simple: с you, we, they используем вспом. глагол do." },
+    { text: "There is ___ orange on the table.", options: ["a", "an", "the", " — "], correct: 1, explanation: "Неопределённый артикль an перед гласной (orange)." },
+    { text: "This is Mary. ___ is a journalist.", options: ["He", "She", "It", "They"], correct: 1, explanation: "Личное местоимение she заменяет Mary." },
+    { text: "My brother ___ playing football now.", options: ["am", "is", "are", "be"], correct: 1, explanation: "Present Continuous: he is playing." },
+    { text: "We ___ (buy) a new sofa last week.", options: ["buyed", "bought", "buy", "buys"], correct: 1, explanation: "Неправильный глагол to buy: bought (Past Simple)." },
+    { text: "How ___ sugar do you want in your tea?", options: ["many", "much", "a lot", "some"], correct: 1, explanation: "Much — с неисчисляемыми существительными (sugar)." },
+    { text: "This book isn't mine. It's ___ .", options: ["your", "yours", "you", "her"], correct: 1, explanation: "Абсолютная форма притяжательного местоимения: yours." },
+    { text: "___ you speak any foreign languages?", options: ["Can", "May", "Do", "Are"], correct: 2, explanation: "Вопрос в Present Simple: Do you speak ... ? (умение регулярное)" },
+    { text: "I hate ___ early on Sundays.", options: ["get up", "getting up", "to get up", "got up"], correct: 1, explanation: "После hate / like / love используем глагол с -ing (Participle I)." },
+    { text: "There aren't ___ apples in the fridge.", options: ["some", "any", "no", "a"], correct: 1, explanation: "В отрицательных предложениях — any (несколько / никаких)." },
+    { text: "Look! It ___ outside.", options: ["snow", "snows", "is snowing", "snowed"], correct: 2, explanation: "Действие происходит сейчас — Present Continuous." },
+    { text: "Where ___ you born?", options: ["was", "were", "did", "are"], correct: 1, explanation: "Past Simple от to be: you were born." },
+    { text: "This is the ___ film I've ever seen.", options: ["good", "better", "best", "more good"], correct: 2, explanation: "Превосходная степень: the best (good → better → the best)." },
+    { text: "Tom is ___ than his brother.", options: ["tall", "taller", "the tallest", "more tall"], correct: 1, explanation: "Сравнительная степень односложных прилагательных: tall + er." },
+    { text: "Please give ___ the keys.", options: ["I", "me", "my", "mine"], correct: 1, explanation: "Объектный падеж: me (кому? мне)." },
+    { text: "He ___ (already/see) that film, he knows the plot.", options: ["have already seen", "has already seen", "already saw", "did already see"], correct: 1, explanation: "Present Perfect: has already seen (результат)." },
+    { text: "They ___ (not finish) their homework yet.", options: ["didn't finish", "haven't finished", "don't finish", "hasn't finished"], correct: 1, explanation: "Present Perfect с yet: haven't finished." },
+    { text: "I'm going ___ my grandparents next weekend.", options: ["visit", "to visit", "visiting", "visited"], correct: 1, explanation: "Конструкция to be going to + инфинитив (собираться сделать)." },
+    { text: "Russia is ___ country in the world (by area).", options: ["large", "larger", "the largest", "most large"], correct: 2, explanation: "Превосходная степень: the largest." },
+    { text: "Close ___ door, please. It's cold.", options: ["a", "an", "the", " — "], correct: 2, explanation: "Определённый артикль the (конкретная дверь, известная по ситуации)." },
+    { text: "Whose bag is this? It's ___ bag.", options: ["Janes", "Jane's", "Janes'", "Jans"], correct: 1, explanation: "Притяжательный падеж: 's (сумка Джейн)." },
+    { text: "He works ___ a big hospital in the city center.", options: ["on", "at", "in", "for"], correct: 1, explanation: "Предлог at для места работы (at a hospital)." },
+    { text: "I usually have a shower ___ the morning.", options: ["on", "in", "at", "for"], correct: 1, explanation: "Предлог in с частями дня: in the morning." },
+    { text: "My sister is really good at ___.", options: ["dance", "dancing", "to dance", "danced"], correct: 1, explanation: "После предлога at + ing форма (dancing)." },
+    { text: "What ___ you doing at 7 pm yesterday?", options: ["was", "were", "did", "are"], correct: 1, explanation: "Past Continuous: you were doing." },
+    { text: "She's never ___ to Japan.", options: ["go", "went", "been", "be"], correct: 2, explanation: "Present Perfect: has been to (побывала)." },
+    { text: "There is ___ milk in the fridge, we can make pancakes.", options: ["some", "any", "no", "many"], correct: 0, explanation: "Some в утвердительных предложениях (немного)." },
+    { text: "___ car is that? – It's my uncle's.", options: ["Who", "Whose", "Which", "What"], correct: 1, explanation: "Whose (чей) — притяжательный вопрос." },
+    { text: "Would you like ___ tea?", options: ["some", "any", "a", "an"], correct: 0, explanation: "В вежливых предложениях с would like используем some." },
+    { text: "The children ___ playing in the garden at the moment.", options: ["is", "am", "are", "be"], correct: 2, explanation: "Множественное число + Present Continuous: are playing." },
+    { text: "I ___ my keys. I can't find them anywhere!", options: ["lost", "have lost", "lose", "am losing"], correct: 1, explanation: "Present Perfect: have lost (результат в настоящем)." },
+    { text: "My grandmother ___ (drive) a car when she was young.", options: ["can", "could", "caned", "coulded"], correct: 1, explanation: "Модальный глагол can в прошедшем времени → could." }
+  ];
+
+  // Дополняем до 35 вопросов (итого 35, что покрывает 9 уроков)
+  // Всего в массиве 35 позиций.
+  
+  const TOTAL_QS = QUESTIONS.length;     // = 35
+  document.getElementById('totalQ').innerText = TOTAL_QS;
+
+  // Состояние игры
+  let currentIndex = 0;            // 0-based
+  let playerScore = 0;
+  let answerLock = false;           // после проверки блокируем кнопки выбора и проверки
+  let selectedOptionIdx = null;
+  let currentQuestionObj = null;
+
+  // DOM элементы (динамическая область)
+  const dynamicContainer = document.getElementById('dynamicContent');
+  const scoreSpan = document.getElementById('scoreDisplay');
+  const currentQSpan = document.getElementById('currentQNumber');
+
+  // вспомогательные функции
+  function updateScoreUI() {
+    scoreSpan.innerText = playerScore;
+  }
+
+  function updateProgressNumber() {
+    currentQSpan.innerText = currentIndex + 1;
+  }
+
+  // сброс состояния для нового вопроса
+  function resetQuestionLock() {
+    answerLock = false;
+    selectedOptionIdx = null;
+  }
+
+  // отрисовка текущего вопроса
+  function renderCurrentQuestion() {
+    if (currentIndex >= TOTAL_QS) {
+      renderGameFinished();
+      return;
+    }
+    
+    resetQuestionLock();
+    currentQuestionObj = QUESTIONS[currentIndex];
+    const q = currentQuestionObj;
+    
+    // подготовка html
+    let optionsHtml = '';
+    q.options.forEach((opt, idx) => {
+      const letter = String.fromCharCode(65 + idx); // A, B, C, D
+      optionsHtml += `
+        <div class="option" data-opt-index="${idx}">
+          <div class="prefix">${letter}</div>
+          <div>${escapeHtml(opt)}</div>
+        </div>
+      `;
+    });
+    
+    const html = `
+      <div class="question-container">
+        <div class="question-text">${escapeHtml(q.text)}</div>
+        <div class="options-list" id="optionsList">
+          ${optionsHtml}
+        </div>
+        <div class="feedback-area" id="feedbackMsg" style="display: none;"></div>
+        <div class="action-buttons">
+          <button id="checkAnswerBtn" class="btn-check">✅ ПРОВЕРИТЬ</button>
+          <button id="nextBtn" class="btn-secondary" disabled>➡ ДАЛЕЕ</button>
+        </div>
+      </div>
+    `;
+    
+    dynamicContainer.innerHTML = html;
+    
+    // добавить слушатели на варианты
+    const optionDivs = document.querySelectorAll('.option');
+    optionDivs.forEach(opt => {
+      opt.addEventListener('click', () => {
+        if (answerLock) return;
+        // убрать выделение у всех
+        optionDivs.forEach(el => el.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedOptionIdx = parseInt(opt.dataset.optIndex);
+      });
+    });
+    
+    // кнопка проверки
+    const checkBtn = document.getElementById('checkAnswerBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    checkBtn.addEventListener('click', () => handleCheckAnswer(nextBtn));
+    nextBtn.addEventListener('click', () => handleNextQuestion());
+    
+    // Скрыть фидбек и разблокировать внешний вид
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    if(feedbackDiv) feedbackDiv.style.display = 'none';
+  }
+  
+  function handleCheckAnswer(nextBtn) {
+    if (answerLock) {
+      showFeedbackMessage("⚠️ Ответ уже проверен! Нажмите 'ДАЛЕЕ'.", "neutral");
+      return;
+    }
+    if (selectedOptionIdx === null) {
+      showFeedbackMessage("❓ Выберите вариант ответа!", "neutral");
+      return;
+    }
+    
+    const q = currentQuestionObj;
+    const isCorrect = (selectedOptionIdx === q.correct);
+    
+    if (isCorrect) {
+      playerScore++;
+      updateScoreUI();
+      showFeedbackMessage(`✅ Верно! ${q.explanation}`, "correct");
+    } else {
+      const correctLetter = String.fromCharCode(65 + q.correct);
+      const correctText = q.options[q.correct];
+      showFeedbackMessage(`❌ Ошибка! Правильный ответ: ${correctLetter}. ${correctText}. ${q.explanation}`, "wrong");
+    }
+    
+    // визуально отметить правильный/неправильный вариант
+    const allOptions = document.querySelectorAll('.option');
+    allOptions.forEach((opt, idx) => {
+      opt.classList.add('disabled-option');
+      if (idx === q.correct) {
+        opt.style.borderColor = "#2f9e5a";
+        opt.style.background = "#dbffe8";
+      }
+      if (idx === selectedOptionIdx && idx !== q.correct) {
+        opt.style.borderColor = "#e35f4e";
+        opt.style.background = "#ffe2de";
+      }
+    });
+    
+    answerLock = true;
+    // включить кнопку ДАЛЕЕ
+    nextBtn.disabled = false;
+    // заблокировать кнопку проверки
+    const checkBtn = document.getElementById('checkAnswerBtn');
+    if(checkBtn) checkBtn.disabled = true;
+  }
+  
+  function showFeedbackMessage(msg, type) {
+    const feedbackDiv = document.getElementById('feedbackMsg');
+    if(!feedbackDiv) return;
+    feedbackDiv.style.display = 'block';
+    feedbackDiv.innerHTML = `<span>💡 ${msg}</span>`;
+    feedbackDiv.classList.remove('feedback-correct', 'feedback-wrong');
+    if(type === 'correct') feedbackDiv.classList.add('feedback-correct');
+    else if(type === 'wrong') feedbackDiv.classList.add('feedback-wrong');
+    else feedbackDiv.style.borderLeftColor = "#b0a87b";
+  }
+  
+  function handleNextQuestion() {
+    if (!answerLock) {
+      // если еще не проверили, напомнить
+      showFeedbackMessage("🔔 Сначала проверьте ответ (нажмите 'ПРОВЕРИТЬ')", "neutral");
+      return;
+    }
+    // переходим к следующему вопросу
+    if (currentIndex + 1 < TOTAL_QS) {
+      currentIndex++;
+      updateProgressNumber();
+      renderCurrentQuestion();
+    } else {
+      // игра окончена
+      currentIndex++;  // делаем финиш
+      renderGameFinished();
+    }
+  }
+  
+  function renderGameFinished() {
+    const percent = Math.round((playerScore / TOTAL_QS) * 100);
+    let message = "";
+    if (percent === 100) message = "🏆 Абсолютный чемпион! Идеальное знание! 🏆";
+    else if (percent >= 80) message = "🎉 Отлично! Вы сильны в английской грамматике.";
+    else if (percent >= 60) message = "📚 Хороший результат! Повторите сложные темы по пособию.";
+    else message = "📖 Стоит заглянуть в уроки ещё раз. Вы сможете больше!";
+    
+    const finishHtml = `
+      <div class="end-screen">
+        <div class="congrats">🎓 ИГРА ЗАВЕРШЕНА 🎓</div>
+        <div>Ваш финальный счёт</div>
+        <div class="final-score">${playerScore} / ${TOTAL_QS}</div>
+        <div style="margin: 1rem 0; font-size: 1.1rem;">${message}</div>
+        <button id="fullRestartBtn" class="restart-btn" style="background: #2c5e3f;">🔄 ПРОЙТИ ЗАНОВО</button>
+        <p style="margin-top: 1.5rem; font-size: 0.85rem;">🏅 Охвачены темы: to be, времена группы Simple, Continuous, Perfect, артикли, местоимения, степени сравнения, some/any, предлоги и многое другое.</p>
+      </div>
+    `;
+    dynamicContainer.innerHTML = finishHtml;
+    const restartBtn = document.getElementById('fullRestartBtn');
+    if (restartBtn) restartBtn.addEventListener('click', () => fullRestartGame());
+  }
+  
+  function fullRestartGame() {
+    currentIndex = 0;
+    playerScore = 0;
+    answerLock = false;
+    selectedOptionIdx = null;
+    updateScoreUI();
+    updateProgressNumber();
+    renderCurrentQuestion();
+  }
+  
+  // вспомогательная функция для экранирования HTML, чтобы не ломали
+  function escapeHtml(str) {
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+      return c;
+    });
+  }
+  
+  // инициализация
+  function initGame() {
+    updateScoreUI();
+    updateProgressNumber();
+    renderCurrentQuestion();
+  }
+  
+  initGame();
+</script>
+</body>
+</html>
